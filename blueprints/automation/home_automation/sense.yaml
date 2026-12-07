@@ -1,0 +1,74 @@
+blueprint:
+  domain: automation
+  name: Occupancy · 2 sense
+  description: >
+    Reads a room's sensors into its sensed input_select: active while the sense
+    condition holds, then recent for a cooldown, then none.
+  input:
+    room:
+      name: Room
+      description: Room id, as sent in occupancy_sense events
+      selector:
+        text:
+    sense_condition:
+      name: Sense condition
+      description: Template that is true while the room is sensed to be occupied
+      selector:
+        template:
+    sense_result:
+      name: Sensed occupancy
+      description: input_select with options none / recent / active
+      selector:
+        entity:
+          domain: input_select
+    recent_cooldown:
+      name: Recent cooldown
+      description: Time in recent before the room is sensed empty
+      default:
+        minutes: 5
+      selector:
+        duration:
+
+# restart: a new reading cancels a running cooldown
+mode: restart
+max_exceeded: silent
+
+variables:
+  room: !input room
+
+triggers:
+  - trigger: event
+    event_type: occupancy_sense
+
+conditions:
+  - "{{ room in trigger.event.data.rooms }}"
+
+actions:
+  - if: !input sense_condition
+    then:
+      - action: input_select.select_option
+        target:
+          entity_id: !input sense_result
+        data:
+          option: active
+    else:
+      # only an occupied room cools down; an empty one stays empty
+      - if:
+          - condition: state
+            entity_id: !input sense_result
+            state:
+              - active
+              - recent
+        then:
+          - action: input_select.select_option
+            target:
+              entity_id: !input sense_result
+            data:
+              option: recent
+          - delay: !input recent_cooldown
+        # the room was empty, or the cooldown ran out
+      - action: input_select.select_option
+        target:
+          entity_id: !input sense_result
+        data:
+          option: none

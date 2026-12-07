@@ -1,0 +1,64 @@
+blueprint:
+  domain: automation
+  name: Occupancy · 3 manual
+  description: >
+    Turns occupancy_manual events from switches, dashboards or voice into the
+    room's manual input_select (active = held on, none = held off, expired =
+    automatic) and steps its active scene.
+  input:
+    room:
+      name: Room
+      description: Room id, as sent in occupancy_manual events
+      selector:
+        text:
+    manual_occupancy:
+      name: Manual occupancy
+      description: input_select with options expired / none / active
+      selector:
+        entity:
+          domain: input_select
+    active_scene:
+      name: Active scene
+      description: input_select holding the room's scene names
+      selector:
+        entity:
+          domain: input_select
+
+mode: queued
+max_exceeded: silent
+
+variables:
+  room: !input room
+
+triggers:
+  - trigger: event
+    event_type: occupancy_manual
+
+conditions:
+  - "{{ room in trigger.event.data.rooms }}"
+
+actions:
+  - variables:
+      request: "{{ trigger.event.data.action }}"
+      held: "{{ {'on': 'active', 'off': 'none', 'expire': 'expired'}.get(request, '') }}"
+
+  - choose:
+      - conditions: "{{ held != '' }}"
+        sequence:
+          - action: input_select.select_option
+            target:
+              entity_id: !input manual_occupancy
+            data:
+              option: "{{ held }}"
+
+      - conditions: "{{ request == 'scene_next' }}"
+        sequence:
+          - action: input_select.select_next
+            target:
+              entity_id: !input active_scene
+
+      - conditions: "{{ request == 'scene_previous' }}"
+        sequence:
+          - action: input_select.select_previous
+            target:
+              entity_id: !input active_scene

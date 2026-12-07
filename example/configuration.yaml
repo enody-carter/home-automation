@@ -1,0 +1,21 @@
+default_config:
+
+homeassistant:
+  name: Example Flat
+  unit_system: metric
+  # loads packages/home_automation.yaml and everything generate.py writes
+  # into packages/generated/
+  packages: !include_dir_named packages
+
+lovelace:
+  dashboards:
+    home-control:                 # matches home.dashboard in home.yaml
+      mode: yaml
+      filename: dashboards/home_automation/dashboard.yaml
+      title: Home
+      icon: mdi:home
+      show_in_sidebar: true
+
+# the scenes each room's scene names point at, if they are not Hue or
+# Enody scenes already
+scene: !include scenes.yaml

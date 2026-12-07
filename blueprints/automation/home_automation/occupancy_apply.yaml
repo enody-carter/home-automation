@@ -1,0 +1,88 @@
+blueprint:
+  domain: automation
+  name: Occupancy · 5 apply
+  description: >
+    The only automation that touches the lights. Activates the scene that
+    matches the room's occupancy, or turns the room's lights off. Scenes are
+    plain scene entities named <prefix><scene name>, so any light vendor works.
+  input:
+    occupancy:
+      name: Occupancy
+      selector:
+        entity:
+          domain: input_select
+    lights:
+      name: Lights
+      description: The room's light group, turned off when no scene applies
+      selector:
+        entity:
+          domain: light
+    scene_prefix:
+      name: Scene prefix
+      description: For example scene.living_room_ for scene.living_room_relax
+      selector:
+        text:
+    active_scene:
+      name: Active scene
+      description: input_select holding the scene for active occupancy
+      selector:
+        entity:
+          domain: input_select
+    recent_scene:
+      name: Recent scene
+      description: input_select holding the scene for recent occupancy
+      selector:
+        entity:
+          domain: input_select
+    secondary_scene:
+      name: Secondary scene
+      description: Scene name for secondary occupancy, or off
+      default: "off"
+      selector:
+        text:
+    transition:
+      name: Transition
+      default: 2
+      selector:
+        number:
+          min: 0
+          max: 30
+          unit_of_measurement: s
+
+# restart: only the latest occupancy is applied
+mode: restart
+max_exceeded: silent
+
+variables:
+  occupancy_entity: !input occupancy
+  active_scene: !input active_scene
+  recent_scene: !input recent_scene
+  secondary_scene: !input secondary_scene
+  scene_prefix: !input scene_prefix
+  transition: !input transition
+
+triggers:
+  - trigger: state
+    entity_id:
+      - !input occupancy
+      - !input active_scene
+      - !input recent_scene
+
+actions:
+  - variables:
+      scene: >
+        {{ {'active': states(active_scene),
+            'recent': states(recent_scene),
+            'secondary': secondary_scene}.get(states(occupancy_entity), 'off') }}
+
+  - if: "{{ scene != 'off' }}"
+    then:
+      - action: scene.turn_on
+        target:
+          entity_id: "{{ scene_prefix ~ scene }}"
+        data:
+          transition: "{{ transition }}"
+    else:
+      - action: light.turn_off
+        target:
+          entity_id: !input lights

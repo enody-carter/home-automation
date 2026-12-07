@@ -1,0 +1,42 @@
+# Test home: run_scenarios.py backs these lights and scenes with template
+# lights, and sets the sensors itself. Timeouts are short so tests run fast.
+home:
+  id: test_home
+  name: Test Home
+
+rooms:
+  living_room:
+    name: Living Room
+    lights:
+      light.lamp_a: Lamp A
+    scenes: [relax, bright]
+    sensing:
+      entities:
+        binary_sensor.living_motion: Motion
+        media_player.living_tv: TV
+      condition: >
+        {{ is_state('binary_sensor.living_motion', 'on')
+           or is_state('media_player.living_tv', 'playing') }}
+      cooldown: {seconds: 2}
+    hold:
+      on_for: {seconds: 2}
+
+  kitchen:
+    name: Kitchen
+    lights:
+      light.lamp_b: Lamp B
+    scenes: [bright, dim]
+    sensing:
+      entities:
+        binary_sensor.kitchen_motion: Motion
+      cooldown: {seconds: 1}
+    secondary:
+      when: "{{ is_state('input_select.living_room_occupancy', 'active') }}"
+      entities: [input_select.living_room_occupancy]
+      scene: dim
+
+inputs:
+  - name: Dimmer
+    blueprint: zha_hue_dimmer
+    device_id: dimmer0001
+    rooms: [living_room, kitchen]

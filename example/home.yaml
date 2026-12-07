@@ -1,0 +1,99 @@
+#
+#  An example home. Everything specific to one home lives in this file:
+#  run `uv run generate.py home.yaml` after every change.
+#
+
+home:
+  id: example_flat              # prefix of every generated automation id
+  name: Example Flat            # dashboard title
+  dashboard: home-control       # dashboard url, as in configuration.yaml
+  people:
+    - person.alex
+  weather: weather.forecast_home
+
+# Dashboard labels for scene names. relax, bright, dim, concentrate, read,
+# rest and night have defaults; anything else is title-cased.
+scenes:
+  movie:
+    name: Movie
+    icon: mdi:movie-open
+    color: purple
+
+rooms:
+  living_room:
+    name: Living Room
+    icon: mdi:sofa
+    lights:                       # entity: label. Becomes light.living_room_lights
+      light.floor_lamp: Floor lamp
+      light.sofa_strip: Sofa strip
+    # Scene names. Each needs a scene entity <scene_prefix><name>, here
+    # scene.living_room_relax and so on: Hue, Enody or Home Assistant scenes
+    # all work. Switches step through them in this order.
+    scenes: [relax, bright, movie, dim]
+    sensing:
+      entities:                   # any change re-reads the room
+        binary_sensor.living_room_motion: Motion
+        media_player.living_room_tv: TV
+      # true while someone is in the room. Without it: any entity above is on
+      condition: >
+        {{ is_state('binary_sensor.living_room_motion', 'on')
+           or is_state('media_player.living_room_tv', 'playing') }}
+      cooldown: {minutes: 10}     # time in "recent" before the room is empty
+    sensors:                      # shown on the dashboard only
+      sensor.living_room_illuminance: Light level
+
+  kitchen:
+    name: Kitchen
+    icon: mdi:countertop
+    lights:
+      light.kitchen_counter: Counter
+    scenes: [bright, relax, dim]
+    sensing:
+      entities:
+        binary_sensor.kitchen_motion: Motion
+      cooldown: {minutes: 3}
+    # Secondary: a scene for when nobody is here but the room should not be
+    # dark, here while the living room is in use. List the entities the
+    # condition reads, so a change to them re-decides the kitchen.
+    secondary:
+      when: "{{ is_state('input_select.living_room_occupancy', 'active') }}"
+      entities: [input_select.living_room_occupancy]
+      scene: dim
+    hold:                         # how long a switch press holds the room
+      on_for: {hours: 2}
+      off_for: {minutes: 30}
+
+  bedroom:
+    name: Bedroom
+    icon: mdi:bed
+    lights:
+      light.bedside_left: Left bedside
+      light.bedside_right: Right bedside
+    scenes: [rest, relax, night]
+    sensing:
+      entities:
+        binary_sensor.bedroom_presence: Presence
+      # only turn lights on for presence when the room is dark
+      condition: >
+        {{ is_state('binary_sensor.bedroom_presence', 'on')
+           and states('sensor.bedroom_illuminance') | float(0) < 20 }}
+    sensors:
+      sensor.bedroom_illuminance: Light level
+    # extra dashboard sections, in Home Assistant's own card format
+    dashboard_sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Blinds
+            icon: mdi:blinds
+          - type: tile
+            entity: cover.bedroom_blinds
+            features:
+              - type: cover-position
+
+# Physical inputs. Each fires occupancy_manual events for its rooms.
+inputs:
+  - name: Living room dimmer
+    blueprint: zha_hue_dimmer
+    device_id: 0123456789abcdef0123456789abcdef   # Settings › Devices › the switch, from the url
+    rooms: [living_room, kitchen]

@@ -1,0 +1,74 @@
+blueprint:
+  domain: automation
+  name: Occupancy · 4 determine
+  description: >
+    Combines the manual and sensed layers into one occupancy:
+    a hold (manual active or none) wins, then sensing (active, recent),
+    then the secondary condition, else none.
+  input:
+    room:
+      name: Room
+      selector:
+        text:
+    sense_enabled:
+      name: Sensing enabled
+      selector:
+        entity:
+          domain: input_boolean
+    sensed_occupancy:
+      name: Sensed occupancy
+      selector:
+        entity:
+          domain: input_select
+    manual_occupancy:
+      name: Manual occupancy
+      selector:
+        entity:
+          domain: input_select
+    secondary_occupation_condition:
+      name: Secondary condition
+      description: >
+        Template that is true when the room should show its secondary scene
+        although nobody is in it, for example while the next room is occupied
+      default: "{{ false }}"
+      selector:
+        template:
+    occupancy_result:
+      name: Occupancy
+      description: input_select with options none / secondary / recent / active
+      selector:
+        entity:
+          domain: input_select
+
+mode: queued
+max_exceeded: silent
+
+variables:
+  room: !input room
+  sense_enabled: !input sense_enabled
+  sensed_occupancy: !input sensed_occupancy
+  manual_occupancy: !input manual_occupancy
+
+triggers:
+  - trigger: event
+    event_type: occupancy_determine
+
+conditions:
+  - "{{ room in trigger.event.data.rooms }}"
+
+actions:
+  - variables:
+      manual: "{{ states(manual_occupancy) }}"
+      sensed: "{{ states(sensed_occupancy) if is_state(sense_enabled, 'on') else 'none' }}"
+      secondary: !input secondary_occupation_condition
+      occupancy: >-
+        {%- if manual in ['active', 'none'] %}{{ manual }}
+        {%- elif sensed in ['active', 'recent'] %}{{ sensed }}
+        {%- elif secondary %}secondary
+        {%- else %}none{% endif %}
+
+  - action: input_select.select_option
+    target:
+      entity_id: !input occupancy_result
+    data:
+      option: "{{ occupancy }}"

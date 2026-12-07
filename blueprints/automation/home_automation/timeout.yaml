@@ -1,0 +1,52 @@
+blueprint:
+  domain: automation
+  name: Occupancy · 3 manual timeout
+  description: >
+    Moves an input_select from one option to another after it has sat there
+    for a while. Used so a held room goes back to automatic.
+  input:
+    state_input_select:
+      name: input_select
+      selector:
+        entity:
+          domain: input_select
+    origin_state:
+      name: From option
+      selector:
+        text:
+    target_state:
+      name: To option
+      selector:
+        text:
+    timeout:
+      name: After
+      default:
+        hours: 8
+      selector:
+        duration:
+
+# restart: leaving the origin option cancels the pending move
+mode: restart
+max_exceeded: silent
+
+variables:
+  origin_state: !input origin_state
+  target_state: !input target_state
+
+triggers:
+  - trigger: state
+    entity_id: !input state_input_select
+    to: !input origin_state
+  - trigger: state
+    entity_id: !input state_input_select
+    from: !input origin_state
+
+actions:
+  - if: "{{ trigger.to_state.state == origin_state }}"
+    then:
+      - delay: !input timeout
+      - action: input_select.select_option
+        target:
+          entity_id: !input state_input_select
+        data:
+          option: "{{ target_state }}"

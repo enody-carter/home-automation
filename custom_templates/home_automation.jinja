@@ -1,0 +1,21 @@
+{#- One-line summary of a room's occupancy, shown on the dashboard's room tiles. -#}
+{%- macro room_status(room) -%}
+{%- set occupancy = states('input_select.' ~ room ~ '_occupancy') -%}
+{%- set manual = states('input_select.' ~ room ~ '_occupancy_manual') -%}
+{%- set scene = states('input_select.' ~ room ~ '_active_scene') | replace('_', ' ') | title -%}
+{%- if manual == 'active' -%}
+{{ scene }} · held on
+{%- elif manual == 'none' -%}
+Off · held off
+{%- elif occupancy == 'active' -%}
+{{ scene }} · occupied
+{%- elif occupancy == 'recent' -%}
+{{ scene }} · just left
+{%- elif occupancy == 'secondary' -%}
+Secondary
+{%- elif is_state('input_boolean.' ~ room ~ '_sensing_enabled', 'off') -%}
+Off · sensing off
+{%- else -%}
+Off
+{%- endif -%}
+{%- endmacro -%}

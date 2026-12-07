@@ -1,0 +1,56 @@
+blueprint:
+  domain: automation
+  name: Occupancy · 4 determine trigger
+  description: >
+    Asks rooms to recompute their occupancy when the sensed or manual layer
+    changes, or sensing is switched on or off. Sensed changes are ignored while
+    sensing is off.
+  input:
+    sense_enabled:
+      name: Sensing enabled
+      selector:
+        entity:
+          domain: input_boolean
+    sense_triggers:
+      name: Sensed occupancy
+      selector:
+        entity:
+          multiple: true
+    manual_triggers:
+      name: Manual occupancy
+      selector:
+        entity:
+          multiple: true
+    rooms:
+      name: Rooms
+      selector:
+        text:
+          multiple: true
+
+mode: queued
+max_exceeded: silent
+
+variables:
+  sense_enabled: !input sense_enabled
+
+triggers:
+  - trigger: state
+    entity_id: !input sense_triggers
+    variables:
+      sensed: true
+  - trigger: state
+    entity_id: !input manual_triggers
+    variables:
+      sensed: false
+  - trigger: state
+    entity_id: !input sense_enabled
+    variables:
+      sensed: false
+
+conditions:
+  - "{{ not sensed or is_state(sense_enabled, 'on') }}"
+
+actions:
+  - event: occupancy_determine
+    event_data:
+      rooms: !input rooms

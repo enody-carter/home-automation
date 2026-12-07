@@ -1,0 +1,31 @@
+blueprint:
+  domain: automation
+  name: Occupancy · 1 sense trigger
+  description: >
+    Asks rooms to re-read their sensors whenever one of these entities changes.
+    Fires an `occupancy_sense` event; the room's sense automation does the reading.
+  input:
+    sense_triggers:
+      name: Sensor entities
+      description: Any entity whose change could mean someone arrived or left
+      selector:
+        entity:
+          multiple: true
+    rooms:
+      name: Rooms
+      description: Room ids to re-sense
+      selector:
+        text:
+          multiple: true
+
+mode: queued
+max_exceeded: silent
+
+triggers:
+  - trigger: state
+    entity_id: !input sense_triggers
+
+actions:
+  - event: occupancy_sense
+    event_data:
+      rooms: !input rooms

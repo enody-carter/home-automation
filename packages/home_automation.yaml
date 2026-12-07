@@ -1,0 +1,51 @@
+#
+#  home_automation: shared scripts
+#
+#  A dashboard, a voice assistant or an app is just another input to the
+#  occupancy layer: these scripts write the manual and scene input_selects,
+#  never the lights, so occupancy_apply stays the one place that sets them.
+#
+
+script:
+  room_toggle:
+    alias: Room toggle
+    description: Hold a room on if it is off, or off if it is on
+    mode: parallel
+    fields:
+      room:
+        description: Room id
+        example: living_room
+        required: true
+    sequence:
+      - action: input_select.select_option
+        target:
+          entity_id: "input_select.{{ room }}_occupancy_manual"
+        data:
+          option: "{{ 'active' if is_state('input_select.' ~ room ~ '_occupancy', 'none') else 'none' }}"
+
+  room_scene:
+    alias: Room scene
+    description: Set a room's scene, and hold the room on if it is off
+    mode: parallel
+    fields:
+      room:
+        description: Room id
+        example: living_room
+        required: true
+      scene:
+        description: One of the room's scene names
+        example: relax
+        required: true
+    sequence:
+      - action: input_select.select_option
+        target:
+          entity_id: "input_select.{{ room }}_active_scene"
+        data:
+          option: "{{ scene }}"
+      - if: "{{ is_state('input_select.' ~ room ~ '_occupancy', 'none') }}"
+        then:
+          - action: input_select.select_option
+            target:
+              entity_id: "input_select.{{ room }}_occupancy_manual"
+            data:
+              option: active

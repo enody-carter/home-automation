@@ -1,0 +1,51 @@
+blueprint:
+  domain: automation
+  name: Occupancy · input · Hue dimmer on ZHA
+  description: >
+    Example input adapter. Turns a Philips Hue dimmer switch paired with ZHA
+    into occupancy_manual events: on holds the rooms on, off holds them off,
+    holding on or off hands them back to automatic, up and down step the scene.
+    Any other input (a dashboard, voice, another switch) only has to fire the
+    same event.
+  input:
+    device_id:
+      name: ZHA device id
+      selector:
+        device:
+          integration: zha
+    rooms:
+      name: Rooms
+      selector:
+        text:
+          multiple: true
+
+mode: queued
+max_exceeded: silent
+
+variables:
+  device_id: !input device_id
+  rooms: !input rooms
+
+triggers:
+  - trigger: event
+    event_type: zha_event
+
+conditions:
+  - "{{ trigger.event.data.device_id == device_id }}"
+
+actions:
+  - variables:
+      button: "{{ trigger.event.data.args.button | default }}"
+      press: "{{ trigger.event.data.args.press_type | default }}"
+      request: >
+        {% if press == 'press' %}
+          {{ {'on': 'on', 'off': 'off', 'up': 'scene_next', 'down': 'scene_previous'}.get(button, '') }}
+        {% elif press == 'hold' and button in ['on', 'off'] %}expire
+        {% endif %}
+
+  - condition: "{{ request | trim != '' }}"
+
+  - event: occupancy_manual
+    event_data:
+      action: "{{ request | trim }}"
+      rooms: "{{ rooms }}"

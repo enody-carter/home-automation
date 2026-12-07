@@ -14,19 +14,18 @@ Each room runs the same pipeline. Every stage writes one Home Assistant
 helper, and only the last stage touches lights.
 
 ```
- sensors ──► 1 sense ────────► sensed    none · recent · active ───┐
-                                                                    ├─► 4 determine ─► occupancy ─► 5 apply ─► scene or off
- switches, dashboard,                                               │      none · secondary · recent · active
- voice ───► 3 manual ────────► manual    expired · none · active ──┘
-                  └──────────► scene     relax · bright · …  ◄── schedules
+ sensors ────────────────────► 1 sense ──► sensed   none · recent · active ────┐
+                                                                               ├─► 3 determine ─► occupancy ─► 4 apply ─► scene or off
+ switches, dashboard, voice ─► 2 manual ─► manual   expired · none · active ───┘
+                           └──────────────► scene    relax · bright · …   ◄── schedules
 ```
 
 | Stage | Writes | Rule |
 |:--|:--|:--|
-| 1 sense | `<room>_occupancy_sensed` | **active** while the room's sense condition holds, then **recent** for a cooldown, then **none** |
-| 3 manual | `<room>_occupancy_manual` | a switch press holds the room on (**active**) or off (**none**). After a timeout it goes back to **expired**, which means automatic |
-| 4 determine | `<room>_occupancy` | a hold wins, then sensing, then the room's *secondary* condition, else **none** |
-| 5 apply | the lights | activates `scene.<room>_<scene>` for active, recent or secondary, and turns the room's light group off for none |
+| 1 Sense | `<room>_occupancy_sensed` | **active** while the room's sense condition holds, then **recent** for a cooldown, then **none** |
+| 2 Manual | `<room>_occupancy_manual` | a switch press holds the room on (**active**) or off (**none**). After a timeout it goes back to **expired**, which means automatic |
+| 3 Determine | `<room>_occupancy` | a hold wins, then sensing, then the room's *secondary* condition, else **none** |
+| 4 Apply | the lights | activates `scene.<room>_<scene>` for active, recent or secondary, and turns the room's light group off for none |
 
 Two more helpers per room: `<room>_active_scene`, the scene the room uses
 when lit, and `<room>_sensing_enabled`, a switch that makes the room ignore
@@ -35,7 +34,7 @@ its sensors.
 ### Why it is split up this way
 
 - **One writer for the lights.** A switch never turns a lamp on. It says "hold
-  this room on", and stage 5 decides what that means. Nothing overwrites
+  this room on", and stage 4 decides what that means. Nothing overwrites
   anything else, and every light change can be traced back to a helper's
   state.
 - **Inputs are events, not devices.** Switches fire an `occupancy_manual` event:
@@ -49,7 +48,7 @@ its sensors.
 
   A Hue dimmer, a dashboard button, a voice intent or a lamp's own touch
   control can all fire it. Adding a new kind of input doesn't change any room.
-- **Scenes are plain scene entities.** Stage 5 calls `scene.turn_on`, so the
+- **Scenes are plain scene entities.** Stage 4 calls `scene.turn_on`, so the
   scenes can come from Hue, from Enody, or be defined in Home Assistant.
 - **Every state is visible.** All of the layers are ordinary helpers, so
   the dashboard's System view shows each room's sensed, manual and final

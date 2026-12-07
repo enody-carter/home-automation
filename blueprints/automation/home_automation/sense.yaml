@@ -1,6 +1,6 @@
 blueprint:
   domain: automation
-  name: Occupancy · 2 sense
+  name: Occupancy · 1 sense
   description: >
     Reads a room's sensors into its sensed input_select: active while the sense
     condition holds, then recent for a cooldown, then none.

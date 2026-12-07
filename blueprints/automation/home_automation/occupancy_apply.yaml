@@ -1,6 +1,6 @@
 blueprint:
   domain: automation
-  name: Occupancy · 5 apply
+  name: Occupancy · 4 apply
   description: >
     The only automation that touches the lights. Activates the scene that
     matches the room's occupancy, or turns the room's lights off. Scenes are

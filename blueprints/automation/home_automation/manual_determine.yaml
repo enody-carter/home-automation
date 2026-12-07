@@ -1,6 +1,6 @@
 blueprint:
   domain: automation
-  name: Occupancy · 3 manual
+  name: Occupancy · 2 manual
   description: >
     Turns occupancy_manual events from switches, dashboards or voice into the
     room's manual input_select (active = held on, none = held off, expired =

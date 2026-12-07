@@ -1,6 +1,6 @@
 blueprint:
   domain: automation
-  name: Occupancy · 4 determine trigger
+  name: Occupancy · 3 determine trigger
   description: >
     Asks rooms to recompute their occupancy when the sensed or manual layer
     changes, or sensing is switched on or off. Sensed changes are ignored while

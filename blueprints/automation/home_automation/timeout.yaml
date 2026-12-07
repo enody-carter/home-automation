@@ -1,6 +1,6 @@
 blueprint:
   domain: automation
-  name: Occupancy · 3 manual timeout
+  name: Occupancy · 2 manual timeout
   description: >
     Moves an input_select from one option to another after it has sat there
     for a while. Used so a held room goes back to automatic.

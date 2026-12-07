@@ -1,6 +1,6 @@
 blueprint:
   domain: automation
-  name: Occupancy · 4 determine
+  name: Occupancy · 3 determine
   description: >
     Combines the manual and sensed layers into one occupancy:
     a hold (manual active or none) wins, then sensing (active, recent),

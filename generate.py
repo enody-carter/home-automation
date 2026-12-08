@@ -453,7 +453,7 @@ def main(argv=None) -> int:
     print(f"wrote {len(home.rooms)} rooms and {len(views)} dashboard views into {config}")
     conf = config / "configuration.yaml"
     if conf.exists() and "packages" not in conf.read_text():
-        print("configuration.yaml does not load packages yet: see docs/guide.md, step 2", file=sys.stderr)
+        print("configuration.yaml does not load packages yet: see docs/adopting.md, step 2", file=sys.stderr)
     return 0
 
 

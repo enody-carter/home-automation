@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 348" role="img" aria-label="Every input feeds the pipeline; only the apply stage touches the lights" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13">
+  <title>Every input feeds the pipeline; only the apply stage touches the lights</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#a9a89c"/>
+    </marker>
+  </defs>
+  <rect width="760" height="348" rx="12" fill="#ffffff"/>
+  <text x="24" y="32" font-size="15" font-weight="600" fill="#1f2328">Every input feeds the pipeline; only the apply stage touches the lights</text>
+
+  <g fill="none" stroke="#a9a89c" stroke-width="1.25" marker-end="url(#arrow)">
+    <path d="M176 96H208"/>
+    <path d="M176 196H208"/>
+    <path d="M176 212H192V288H208"/>
+    <path d="M176 304H208"/>
+    <path d="M432 96H448V130H464"/>
+    <path d="M432 196H448V162H464"/>
+    <path d="M592 146H604V209H616"/>
+    <path d="M432 296H676V257"/>
+  </g>
+
+  <g fill="none" stroke="#a9a89c" stroke-width="1.25">
+    <rect x="24" y="72" width="152" height="48" rx="8"/>
+    <rect x="24" y="168" width="152" height="56" rx="8"/>
+    <rect x="24" y="272" width="152" height="48" rx="8"/>
+    <rect x="208" y="68" width="224" height="56" rx="8"/>
+    <rect x="208" y="168" width="224" height="56" rx="8"/>
+    <rect x="208" y="268" width="224" height="56" rx="8"/>
+    <rect x="464" y="102" width="128" height="88" rx="8"/>
+  </g>
+  <rect x="616" y="185" width="120" height="72" rx="8" fill="#2f6fd6" fill-opacity="0.12" stroke="#2f6fd6" stroke-width="2"/>
+
+  <g fill="#1f2328" text-anchor="middle">
+    <text x="100" y="100">Sensors</text>
+    <text x="100" y="192">Switches,</text>
+    <text x="100" y="208">dashboard, voice</text>
+    <text x="100" y="300">Schedules</text>
+  </g>
+
+  <g font-weight="600" fill="#1f2328">
+    <text x="224" y="92">1 Sense</text>
+    <text x="224" y="192">2 Manual</text>
+    <text x="224" y="292">Active scene</text>
+    <text x="480" y="126">3 Determine</text>
+    <text x="632" y="209">4 Apply</text>
+  </g>
+
+  <g font-size="11.5" fill="#5b5f66">
+    <text x="224" y="108">sensed: none · recent · active</text>
+    <text x="224" y="208">manual: expired · none · active</text>
+    <text x="224" y="308">relax · bright · dim · …</text>
+    <text x="480" y="142">a hold wins,</text>
+    <text x="480" y="158">then sensing,</text>
+    <text x="480" y="174">then secondary</text>
+  </g>
+  <g font-size="11.5" fill="#1f2328">
+    <text x="632" y="225">scene.turn_on</text>
+    <text x="632" y="241">or lights off</text>
+  </g>
+</svg>
